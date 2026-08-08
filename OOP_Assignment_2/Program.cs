@@ -77,7 +77,7 @@
             }
         }
 
-        public decimal EstimatedCost
+        public virtual decimal EstimatedCost
         {
             get { return DeliveryFee + (Weight * 5); }
         }
@@ -123,6 +123,10 @@
             Console.WriteLine($"Destination: {Destination.GetFullAddress()}");
             Console.WriteLine($"Estimated Cost: {EstimatedCost}");
         }
+
+        public Shipment() : this("Unknown")
+        {
+        }
     }
 
     public class StandardShipment : Shipment
@@ -138,67 +142,97 @@
         }
     }
 
-        internal class DeliveryCenter
+    public class ExpressShipment : Shipment
     {
-        private Shipment[] shipments;
-
-        public DeliveryCenter()
+        private decimal extraFee; // متنساش محتاجينوا تحت
+        public decimal ExtraFee
         {
-            shipments = new Shipment[10];
-        }
-
-
-        // اندكسر نوعوا int
-        public Shipment this[int index]
-        {
-            get
-            {
-                if (index >= 0 && index < shipments.Length) // لو رقم المستخدم صحيح وداخل جدود الاراي
-                    return shipments[index];
-
-                return default;
-            }
-
+            get { return extraFee; }
             set
             {
-                if (index >= 0 && index < shipments.Length)
-                    shipments[index] = value;
+                if (value >= 0)
+                    extraFee = value;
             }
+            
         }
+        public ExpressShipment(
+            string trackingCode,
+            string description,
+            decimal weight,
+            decimal deliveryFee,
+            DeliveryAddress destination,
+            decimal extraFee)
+            : base(trackingCode, description, weight, deliveryFee, destination)
+            {
+            ExtraFee = extraFee;
+            }
 
-
-        // String
-        public Shipment this[string trackingCode]
+        public override decimal EstimatedCost // override علشان نضيف اكسترا فيي
         {
-            get
+            get { return DeliveryFee + (Weight * 5) + ExtraFee; }
+        }
+    }
+    internal class DeliveryCenter
+        {
+            private Shipment[] shipments;
+
+            public DeliveryCenter()
+            {
+                shipments = new Shipment[10];
+            }
+
+
+            // اندكسر نوعوا int
+            public Shipment this[int index]
+            {
+                get
+                {
+                    if (index >= 0 && index < shipments.Length) // لو رقم المستخدم صحيح وداخل جدود الاراي
+                        return shipments[index];
+
+                    return default;
+                }
+
+                set
+                {
+                    if (index >= 0 && index < shipments.Length)
+                        shipments[index] = value;
+                }
+            }
+
+
+            // String
+            public Shipment this[string trackingCode]
+            {
+                get
+                {
+                    for (int i = 0; i < shipments.Length; i++)
+                    {
+                        if (shipments[i].TrackingCode == trackingCode)
+                        {
+                            return shipments[i];
+                        }
+                    }
+
+                    return default;
+                }
+            }
+
+
+            public bool AddShipment(Shipment shipment)
             {
                 for (int i = 0; i < shipments.Length; i++)
                 {
-                    if (shipments[i].TrackingCode == trackingCode)
+                    if (shipments[i].TrackingCode == null)
                     {
-                        return shipments[i];
+                        shipments[i] = shipment;
+                        return true;
                     }
                 }
 
-                return default;
+                return false;
             }
         }
-
-
-        public bool AddShipment(Shipment shipment)
-        {
-            for (int i = 0; i < shipments.Length; i++)
-            {
-                if (shipments[i].TrackingCode == null)
-                {
-                    shipments[i] = shipment;
-                    return true;
-                }
-            }
-
-            return false;
-        }
-    }
     internal class Program
     {
         static void Main(string[] args)
