@@ -215,11 +215,12 @@
     }
     internal class DeliveryCenter
         {
-            private Shipment[] shipments;
+        public string CenterName { get; set; }
+        private Shipment[] shipments;
 
             public DeliveryCenter()
             {
-                shipments = new Shipment[10];
+                shipments = new Shipment[20];
             }
 
 
@@ -273,7 +274,31 @@
 
                 return false;
             }
+        public bool RemoveShipment(string trackingCode) //تبحث عن Shipment باستخدام TrackingCode، ولو لقيته تمسحه وترجع true.
+        {
+            for (int i = 0; i < shipments.Length; i++)
+            {
+                if (shipments[i] != null && shipments[i].TrackingCode == trackingCode)
+                {
+                    shipments[i] = null;
+                    return true;
+                }
+            }
+
+            return false;
         }
+        public void PrintAllShipments()
+        {
+            for (int i = 0; i < shipments.Length; i++)
+            {
+                if (shipments[i] != null)  // لان ممكن يكون في اماكن فاضيه فالاراي
+                {
+                    shipments[i].PrintShipment();
+                    Console.WriteLine();
+                }
+            }
+        }
+    }
     internal class Program
     {
         static void Main(string[] args)
