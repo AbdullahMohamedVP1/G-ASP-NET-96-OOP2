@@ -172,6 +172,47 @@
             get { return DeliveryFee + (Weight * 5) + ExtraFee; }
         }
     }
+
+    public class InternationalShipment : Shipment
+    {
+        private string destinationCountry;
+
+        public string DestinationCountry
+        {
+            get { return destinationCountry; }
+            set{
+                if (!string.IsNullOrWhiteSpace(value)) // لازم نتاكد انو مش فاضي
+                    destinationCountry = value;
+            }
+        }
+        private decimal customsFee;
+
+        public decimal CustomsFee
+        {
+            get { return customsFee; }
+            set{
+                if (value >= 0)
+                    customsFee = value;
+            }
+        }
+        public InternationalShipment(
+            string trackingCode,
+            string description,
+            decimal weight,
+            decimal deliveryFee,
+            DeliveryAddress destination,
+            string destinationCountry,
+            decimal customsFee)
+            : base(trackingCode, description, weight, deliveryFee, destination)
+            {
+            DestinationCountry = destinationCountry;
+            CustomsFee = customsFee;
+            }
+        public override decimal EstimatedCost
+        {
+            get { return DeliveryFee + (Weight * 5) + CustomsFee; }
+        }
+    }
     internal class DeliveryCenter
         {
             private Shipment[] shipments;
@@ -208,8 +249,8 @@
                 {
                     for (int i = 0; i < shipments.Length; i++)
                     {
-                        if (shipments[i].TrackingCode == trackingCode)
-                        {
+                    if (shipments[i] != null && shipments[i].TrackingCode == trackingCode)
+                    {
                             return shipments[i];
                         }
                     }
@@ -223,8 +264,8 @@
             {
                 for (int i = 0; i < shipments.Length; i++)
                 {
-                    if (shipments[i].TrackingCode == null)
-                    {
+                if (shipments[i] == null)
+                {
                         shipments[i] = shipment;
                         return true;
                     }
