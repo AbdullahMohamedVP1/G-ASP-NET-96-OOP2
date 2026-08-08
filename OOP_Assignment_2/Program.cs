@@ -23,7 +23,7 @@
         public string Name;
     }
 
-    internal class Shipment
+    public class Shipment
     {
         private string trackingCode;
         private string description;
@@ -125,7 +125,20 @@
         }
     }
 
-    internal class DeliveryCenter
+    public class StandardShipment : Shipment
+    {
+        public StandardShipment(
+            string trackingCode,
+            string description,
+            decimal weight,
+            decimal deliveryFee,
+            DeliveryAddress destination)
+            : base(trackingCode, description, weight, deliveryFee, destination) // دي constructor chain
+        {
+        }
+    }
+
+        internal class DeliveryCenter
     {
         private Shipment[] shipments;
 
